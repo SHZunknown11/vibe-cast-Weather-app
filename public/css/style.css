@@ -1,0 +1,128 @@
+/* ==========================================================================
+   MINIMALIST HEADER (Merged Design)
+   ========================================================================== */
+.minimal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 3rem;
+}
+
+/* Left Column: Metadata & Search */
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.location-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-main);
+}
+
+.date-time {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem; /* Pushes the search form down slightly */
+}
+
+/* Sleek Integrated Search Form */
+.search-form {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    width: 220px;
+    transition: border-color 0.3s ease;
+}
+
+.search-form:focus-within {
+    border-color: var(--accent-border); /* Glows with active theme color */
+}
+
+.search-form input {
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.5rem 0;
+    width: 100%;
+    outline: none;
+}
+
+.search-form input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.search-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s ease;
+}
+
+.search-btn:hover {
+    color: var(-
+    
+    -text-main);
+}
+
+/* Right Column: Giant Temperature */
+.header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.giant-temp {
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem; /* Massive typography focus */
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text-main);
+}
+
+.condition-box {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+
+/* ==========================================================================
+   4. FOOTER STYLES
+   ========================================================================== */
+footer {
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1); /* Matches the header border */
+    display: flex;
+    justify-content: center; /* Centers the copyright text */
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+footer p {
+    margin: 0;
+    transition: color 0.3s ease;
+}
+
+footer p:hover {
+    color: var(--text-main); /* Slight glow effect when hovering over the footer */
+}

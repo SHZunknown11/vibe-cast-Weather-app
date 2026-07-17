@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe.cast | <%= weatherData.city %></title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="<%= weatherData.themeClass %>">
+
+    <%- include('partials/header') %>
+
+    <main>
+        <section class="hero-section">
+            <h1><%= weatherData.headline %></h1>
+            <p class="hero-subtext">
+                <%= weatherData.city %> / <%= weatherData.temp %>°C / <%= weatherData.condition %>
+            </p>
+        </section>
+
+        <section class="two-column-grid">
+            
+            <div class="grid-left">
+                <p class="section-label">THE DON'T FORGET ESSENTIALS</p>
+                <div class="essentials-grid">
+                    <% weatherData.packingList.forEach(item => { %>
+                        <div class="card essential-card">
+                            <span class="icon">✨</span>
+                            <p><%= item %></p>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div class="grid-right">
+                <p class="section-label">3-DAY FORECAST TRENDS</p>
+                <div class="card forecast-card">
+                    <% weatherData.forecast.forEach(day => { %>
+                        <div class="forecast-row">
+                            <span class="day"><%= day.day %></span>
+                            <span class="icon"><%= day.icon %></span>
+                            <span class="temps"><%= day.high %>°/<%= day.low %>°</span>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 vibe.cast | All rights reserved</p>
+    </footer>
+
+</body>
+</html>

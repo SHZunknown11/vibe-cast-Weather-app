@@ -1,0 +1,31 @@
+<header class="minimal-header">
+    <div class="header-left">
+        <div class="location-box">
+            <span class="location-pin">📍</span>
+            <span class="location-name"><%= weatherData.city.toUpperCase() %></span>
+        </div>
+        <div class="date-time">
+            Thursday, July 16th – 6:33 PM
+        </div>
+        
+        <form action="/" method="GET" class="search-form">
+            <input type="text" name="city" placeholder="Search City..." autocomplete="off">
+            <button type="submit" class="search-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <div class="header-right">
+        <div class="giant-temp">
+            <%= weatherData.temp %>°
+        </div>
+        <div class="condition-box">
+            <span class="condition-icon">☀️</span>
+            <span class="condition-text">Clear</span>
+        </div>
+    </div>
+</header>
