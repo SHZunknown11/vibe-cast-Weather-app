@@ -25,18 +25,24 @@
 
         <section class="two-column-grid">
             
-            <div class="grid-left">
-                <p class="section-label">THE DON'T FORGET ESSENTIALS</p>
-                <div class="essentials-grid">
-                    <% weatherData.packingList.forEach(item => { %>
-                        <div class="card essential-card">
-                            <span class="icon">✨</span>
-                            <p><%= item %></p>
-                        </div>
+<div class="grid-left">
+                <p class="section-label">WHAT TO PACK TODAY</p>
+                
+                <div class="essentials-list" id="packingList">
+                    <% weatherData.packingList.forEach((item, index) => { %>
+                        <label class="todo-item" for="item-<%= index %>">
+                            <input type="checkbox" id="item-<%= index %>" class="todo-checkbox">
+                            <span class="custom-checkmark"></span>
+                            <span class="todo-text"><%= item %></span>
+                        </label>
                     <% }) %>
                 </div>
-            </div>
 
+                <div class="add-task-container">
+                    <input type="text" id="newTaskInput" placeholder="Add an essential..." autocomplete="off">
+                    <button id="addTaskBtn">+</button>
+                </div>
+            </div>
             <div class="grid-right">
                 <p class="section-label">3-DAY FORECAST TRENDS</p>
                 <div class="card forecast-card">

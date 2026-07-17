@@ -13,7 +13,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // MAIN ROUTE: Fetches live data and renders the page
 app.get('/', async (req, res) => {
-    const city = req.query.city || 'Tehran';
+    const city = req.query.city || 'Georgetown'; // Default city if none provided
     const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`;
 
     try {

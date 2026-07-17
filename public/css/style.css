@@ -1,6 +1,8 @@
 /* ==========================================================================
    MINIMALIST HEADER (Merged Design)
    ========================================================================== */
+
+
 .minimal-header {
     display: flex;
     justify-content: space-between;
@@ -125,4 +127,204 @@ footer p {
 
 footer p:hover {
     color: var(--text-main); /* Slight glow effect when hovering over the footer */
+}
+
+/* ==========================================================================
+   1. CORE DESIGN VARIABLES (The Dynamic Themes)
+   ========================================================================== */
+
+/* Theme 1: Rainy / Dark Mode */
+body.theme-rainy {
+    --bg-color: #0d0d0d;          /* Deep dark background */
+    --card-bg: #1a1a1a;           /* Slightly lighter dark for cards */
+    --accent-border: #6366f1;     /* Moody indigo/blue border */
+    --text-main: #ffffff;         /* Crisp white text */
+    --text-muted: #a3a3a3;        /* Soft gray for secondary text */
+}
+
+/* Theme 2: Sunny / Warm Mode */
+body.theme-sunny {
+    --bg-color: #0f0e0c;          /* Very dark warm brown/black */
+    --card-bg: #1c1a16;           /* Warm charcoal for cards */
+    --accent-border: #f59e0b;     /* Vibrant amber/sun border */
+    --text-main: #ffffff;         /* Crisp white text */
+    --text-muted: #d97706;        /* Golden secondary text */
+}
+
+/* Apply the variables to the foundation */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    
+    /* This transition makes the colors fade smoothly when the theme switches! */
+    transition: background-color 0.4s ease, color 0.4s ease; 
+    
+    margin: 0;
+    padding: 3rem 5vw; /* Keeps things responsive */
+}
+
+/* ==========================================================================
+   2. STRUCTURAL GRID (The 2fr 1fr Split)
+   ========================================================================== */
+
+.two-column-grid {
+    display: grid;
+    /* This is the magic line: Left side gets 2 fractions of space, right side gets 1 */
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem; /* Creates breathing room between the columns */
+    margin-top: 3rem;
+}
+
+/* Generic Card Styles (So you can actually see the grid working) */
+.card, .grid-left, .grid-right {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 2rem;
+    
+    /* Ensures the cards also transition smoothly when the theme changes */
+    transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+/* Responsive adjustment: stack them on mobile screens */
+@media (max-width: 768px) {
+    .two-column-grid {
+        grid-template-columns: 1fr; /* Stacks everything into one single column */
+    }
+}
+
+
+
+
+/* ==========================================================================
+   5. INTERACTIVE TO-DO LIST
+   ========================================================================== */
+
+/* The section header styling */
+.section-label {
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    font-weight: 700;
+}
+
+.essentials-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem; /* Spacing between items */
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--text-main);
+    transition: color 0.3s ease;
+    user-select: none; /* Prevents text highlighting when clicking fast */
+}
+
+/* HIDE THE DEFAULT CHECKBOX completely */
+.todo-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+/* CREATE THE CUSTOM CIRCLE (Unchecked state) */
+.custom-checkmark {
+    height: 22px;
+    width: 22px;
+    border: 1px solid var(--text-muted);
+    border-radius: 50%;
+    margin-right: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+/* Hover effect for the circle */
+.todo-item:hover input ~ .custom-checkmark {
+    border-color: var(--text-main);
+}
+
+/* WHEN CHECKED: Solid background */
+.todo-item input:checked ~ .custom-checkmark {
+    background-color: var(--text-main);
+    border-color: var(--text-main);
+}
+
+/* CREATE THE CHECKMARK ICON (Hidden by default) */
+.custom-checkmark::after {
+    content: "";
+    display: none;
+    width: 5px;
+    height: 10px;
+    border: solid var(--bg-color); /* Uses the dark background color for the checkmark */
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px; /* Slight visual tweak to center the check */
+}
+
+/* WHEN CHECKED: Show the checkmark icon */
+.todo-item input:checked ~ .custom-checkmark::after {
+    display: block;
+}
+
+/* Optional: Dim the text when checked to show completion */
+.todo-item input:checked ~ .todo-text {
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   6. ADD TASK INPUT
+   ========================================================================== */
+.add-task-container {
+    display: flex;
+    margin-top: 2rem;
+    gap: 10px;
+}
+
+.add-task-container input {
+    flex: 1; /* Takes up remaining space */
+    background: transparent;
+    border: 1px solid var(--text-muted);
+    color: var(--text-main);
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+/* Make it glow slightly when clicked */
+.add-task-container input:focus {
+    border-color: var(--text-main);
+}
+
+.add-task-container button {
+    background-color: var(--text-main);
+    color: var(--bg-color); /* Inverts color based on theme */
+    border: none;
+    width: 45px;
+    border-radius: 8px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.3s ease, transform 0.1s ease;
+}
+
+.add-task-container button:hover {
+    opacity: 0.8;
+}
+
+.add-task-container button:active {
+    transform: scale(0.95); /* Satisfying click effect */
 }
