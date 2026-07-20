@@ -30,11 +30,18 @@
                 
                 <div class="essentials-list" id="packingList">
                     <% weatherData.packingList.forEach((item, index) => { %>
-                        <label class="todo-item" for="item-<%= index %>">
-                            <input type="checkbox" id="item-<%= index %>" class="todo-checkbox">
-                            <span class="custom-checkmark"></span>
-                            <span class="todo-text"><%= item %></span>
-                        </label>
+                        <div class="todo-row">
+                            <label class="todo-item" for="item-<%= index %>">
+                                <input type="checkbox" id="item-<%= index %>" class="todo-checkbox">
+                                <span class="custom-checkmark"></span>
+                                <span class="todo-text"><%= item %></span>
+                            </label>
+                            
+                            <div class="task-actions">
+                                <button type="button" class="edit-btn" title="Edit">✎</button>
+                                <button type="button" class="delete-btn" title="Delete">×</button>
+                            </div>
+                        </div>
                     <% }) %>
                 </div>
 
@@ -42,18 +49,64 @@
                     <input type="text" id="newTaskInput" placeholder="Add an essential..." autocomplete="off">
                     <button id="addTaskBtn">+</button>
                 </div>
-            </div>
-            <div class="grid-right">
-                <p class="section-label">3-DAY FORECAST TRENDS</p>
-                <div class="card forecast-card">
-                    <% weatherData.forecast.forEach(day => { %>
-                        <div class="forecast-row">
-                            <span class="day"><%= day.day %></span>
-                            <span class="icon"><%= day.icon %></span>
-                            <span class="temps"><%= day.high %>°/<%= day.low %>°</span>
-                        </div>
-                    <% }) %>
+
+                <div class="hourly-card">
+                    <p class="section-label">HOURLY FORECAST</p>
+
+                    <div class="hourly-list">
+                        <% weatherData.hourlyForecast.forEach(hour => { %>
+                            <div class="hourly-item">
+                                <span><%= hour.time %></span>
+                                <img
+                                    src="https://openweathermap.org/img/wn/<%= hour.icon %>@2x.png"
+                                    class="hourly-icon"
+                                    alt="<%= hour.condition %>">
+                                <span><%= hour.temp %>°</span>
+                                <span><%= hour.condition %></span>
+                            </div>
+                        <% }) %>
+                    </div>
                 </div>
+            </div>
+<div class="grid-right">
+                
+                <div class="metrics-container">
+                    <div class="metric">
+                        <p class="metric-label">HUMIDITY</p>
+                        <p class="metric-value"><%= weatherData.humidity %>%</p>
+                    </div>
+                    <div class="metric">
+                        <p class="metric-label">WIND</p>
+<p class="metric-value"><%= weatherData.windSpeed %> km/h</p>                    </div>
+
+                </div>
+
+                <div class="looking-ahead-container">
+                    <p class="section-label">LOOKING AHEAD</p>
+                    
+                    <div class="forecast-grid">
+                        <% weatherData.forecast.slice(0, 3).forEach((day) => { %>
+                            <div class="forecast-card">
+                                
+                                <div class="card-header">
+                                    <span class="forecast-day"><%= day.dayLongName %></span>
+                                    <img src="https://openweathermap.org/img/wn/<%= day.icon %>@2x.png" alt="<%= day.condition %>" class="forecast-icon">
+                                </div>
+                                
+                                <div class="card-body">
+                                    <div class="forecast-temps">
+                                        <span class="temp-high"><%= day.tempHigh %>°</span>
+                                        <span class="temp-separator">/</span>
+                                        <span class="temp-low"><%= day.tempLow %>°</span>
+                                    </div>
+                                    <p class="forecast-condition"><%= day.condition %></p>
+                                </div>
+                                
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+
             </div>
 
         </section>
@@ -62,6 +115,6 @@
     <footer>
         <p>© 2026 vibe.cast | All rights reserved</p>
     </footer>
-
+    <script src="/js/frontend.js"></script>
 </body>
 </html>

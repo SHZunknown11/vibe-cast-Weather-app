@@ -1,3 +1,10 @@
+:root {
+    --bg-color: #000000;       /* Deep black background */
+    --card-bg: transparent;    /* Let the grid handle the layout */
+    --text-main: #ffffff;      /* Crisp white for primary text */
+    --text-muted: #a0a0a0;     /* Soft grey for labels and low temps */
+}
+
 /* ==========================================================================
    MINIMALIST HEADER (Merged Design)
    ========================================================================== */
@@ -75,9 +82,7 @@
 }
 
 .search-btn:hover {
-    color: var(-
-    
-    -text-main);
+    color: var(--text-main);
 }
 
 /* Right Column: Giant Temperature */
@@ -164,36 +169,198 @@ body {
 }
 
 /* ==========================================================================
-   2. STRUCTURAL GRID (The 2fr 1fr Split)
+   2. STRUCTURAL GRID (Optimized Split)
    ========================================================================== */
-
 .two-column-grid {
     display: grid;
-    /* This is the magic line: Left side gets 2 fractions of space, right side gets 1 */
-    grid-template-columns: 2fr 1fr;
-    gap: 2rem; /* Creates breathing room between the columns */
+    /* Flipped: Left side is compact, Right side gets the extra breathing room */
+    grid-template-columns: 1fr 1.8fr; 
+    gap: 3rem; 
     margin-top: 3rem;
+    align-items: start;
 }
 
-/* Generic Card Styles (So you can actually see the grid working) */
-.card, .grid-left, .grid-right {
-    background-color: var(--card-bg);
-    border-radius: 12px;
-    padding: 2rem;
-    
-    /* Ensures the cards also transition smoothly when the theme changes */
-    transition: background-color 0.4s ease, border-color 0.4s ease;
+/* Base structural layout for the columns - seamless transparent backgrounds */
+.grid-left, .grid-right {
+    background: transparent;
+    padding: 0;
+    transition: all 0.4s ease;
 }
 
-/* Responsive adjustment: stack them on mobile screens */
-@media (max-width: 768px) {
+/* Responsive adjustment for mobile screens */
+@media (max-width: 900px) {
     .two-column-grid {
-        grid-template-columns: 1fr; /* Stacks everything into one single column */
+        grid-template-columns: 1fr; /* Stacks vertically on smaller screens */
+        gap: 2rem;
     }
 }
 
+/* ==========================================================================
+   8. RIGHT SIDE: METRICS & HORIZONTAL FORECAST CARDS
+   ========================================================================== */
+.grid-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+/* --- Top Metrics Row --- */
+.metrics-container {
+    display: flex;
+    gap: 4rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 2rem;
+}
+
+.metric {
+    flex: 1;
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+}
+
+.metric-value {
+    font-size: 1.3rem;
+    color: var(--text-main);
+    font-weight: 500;
+    font-family: monospace; /* Gives it that clean data read-out look */
+}
+
+/* --- Looking Ahead Horizontal Grid --- */
+.looking-ahead-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 Identical columns side-by-side */
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* Individual MacOS Style Weather Cards */
+.forecast-card {
+    background: rgba(255, 255, 255, 0.02); 
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 165px;
+    transition: background-color 0.3s ease;
+}
+
+.forecast-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.forecast-day {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.forecast-icon {
+    width: 30px;
+    height: 30px;
+    margin-top: -4px;
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.forecast-temps {
+    font-size: 1.6rem; /* Large degree readout */
+    font-weight: 400;
+}
+
+.temp-high {
+    color: var(--text-main);
+}
+
+.temp-separator {
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 1.2rem;
+    margin: 0 2px;
+}
+
+.temp-low {
+    color: var(--text-muted);
+    font-size: 1.2rem;
+}
+
+.forecast-condition {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
 
 
+
+/* ==========================================================================
+   5. HOURLY FORECAST CARD
+   ========================================================================== */
+
+.hourly-card {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hourly-list {
+    display: flex;
+    gap: 0.8rem;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.hourly-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.9rem 0.6rem;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-main);
+    min-height: 120px;
+    min-width: 78px;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+.hourly-item span {
+    font-size: 0.82rem;
+}
+
+.hourly-item span:last-child {
+    color: var(--text-muted);
+}
+
+.hourly-icon {
+    width: 36px;
+    height: 36px;
+}
 
 /* ==========================================================================
    5. INTERACTIVE TO-DO LIST
@@ -281,50 +448,129 @@ body {
 }
 
 /* ==========================================================================
-   6. ADD TASK INPUT
+   6. ADD TASK INPUT (Upgraded)
    ========================================================================== */
 .add-task-container {
     display: flex;
-    margin-top: 2rem;
-    gap: 10px;
+    margin-top: 2.5rem; /* Slightly more breathing room from the list */
+    gap: 12px;
 }
 
 .add-task-container input {
-    flex: 1; /* Takes up remaining space */
-    background: transparent;
-    border: 1px solid var(--text-muted);
+    flex: 1; 
+    background: rgba(255, 255, 255, 0.03); /* Subtle glass-like background */
+    border: 1px solid rgba(255, 255, 255, 0.1); /* Softer initial border */
     color: var(--text-main);
-    padding: 0.8rem 1rem;
-    border-radius: 8px;
+    padding: 0.8rem 1.2rem;
+    border-radius: 10px; /* Slightly rounder corners */
     font-family: inherit;
     font-size: 1rem;
     outline: none;
-    transition: border-color 0.3s ease;
+    transition: all 0.3s ease;
 }
 
-/* Make it glow slightly when clicked */
+/* Make placeholder text look intentional */
+.add-task-container input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.5;
+}
+
+/* The Glow-Up on Focus */
 .add-task-container input:focus {
     border-color: var(--text-main);
+    background: transparent;
+    box-shadow: 0 0 0 1px var(--text-main); /* Crisp inner glow */
 }
 
 .add-task-container button {
     background-color: var(--text-main);
-    color: var(--bg-color); /* Inverts color based on theme */
+    color: var(--bg-color); 
     border: none;
-    width: 45px;
-    border-radius: 8px;
+    width: 48px; /* Slightly wider clickable area */
+    border-radius: 10px;
     font-size: 1.5rem;
+    font-weight: 300; /* Makes the '+' sign look cleaner */
     cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: opacity 0.3s ease, transform 0.1s ease;
+    transition: all 0.2s ease;
 }
 
+/* Lift effect on hover */
 .add-task-container button:hover {
-    opacity: 0.8;
+    transform: translateY(-2px); 
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1); 
+    opacity: 0.9;
 }
 
+/* Satisfying physical press effect */
 .add-task-container button:active {
-    transform: scale(0.95); /* Satisfying click effect */
+    transform: translateY(0) scale(0.95); 
+    box-shadow: none;
+}
+
+/* ==========================================================================
+   7. TO-DO ACTION BUTTONS (Edit / Delete UI/UX)
+   ========================================================================== */
+.todo-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 10px; /* Matches your add-task input radius */
+    padding: 6px 10px;
+    margin-left: -10px; /* Keeps the checkbox aligned perfectly with the header */
+    transition: background-color 0.2s ease;
+}
+
+/* Subtle glassmorphism highlight when hovering over the entire row */
+.todo-row:hover {
+    background-color: rgba(255, 255, 255, 0.04); 
+}
+
+.task-actions {
+    display: flex;
+    gap: 8px;
+    opacity: 0; /* Hidden by default to keep the UI clean */
+    transform: translateX(10px); /* Sets up a smooth slide-in animation */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* Premium easing curve */
+}
+
+/* Reveal and slide in buttons when hovering over the row */
+.todo-row:hover .task-actions {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.task-actions button {
+    background: rgba(255, 255, 255, 0.03); /* Barely visible resting background */
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+/* Edit Button Hover (Standard Action) */
+.task-actions .edit-btn:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Delete Button Hover (Destructive Action - Warns the user visually) */
+.task-actions .delete-btn:hover {
+    color: #ff5c5c; /* Crisp, modern red */
+    background: rgba(255, 92, 92, 0.1); /* Slight red tint to the background */
+    border-color: rgba(255, 92, 92, 0.25);
+}
+
+/* Satisfying physical press effect */
+.task-actions button:active {
+    transform: scale(0.92);
 }
