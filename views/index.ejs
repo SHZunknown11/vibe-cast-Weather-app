@@ -4,30 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vibe.cast | <%= weatherData.city %></title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
-    
+
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="<%= weatherData.themeClass %>">
-
     <%- include('partials/header') %>
 
     <main>
         <section class="hero-section">
             <h1><%= weatherData.headline %></h1>
             <p class="hero-subtext">
-                <%= weatherData.city %> / <%= weatherData.temp %>°C / <%= weatherData.condition %>
+                <%= weatherData.city %> / <%= weatherData.temp %>&deg;C / <%= weatherData.condition %>
             </p>
         </section>
 
         <section class="two-column-grid">
-            
-<div class="grid-left">
+            <div class="grid-left">
                 <p class="section-label">WHAT TO PACK TODAY</p>
-                
+
                 <div class="essentials-list" id="packingList">
                     <% weatherData.packingList.forEach((item, index) => { %>
                         <div class="todo-row">
@@ -36,10 +34,10 @@
                                 <span class="custom-checkmark"></span>
                                 <span class="todo-text"><%= item %></span>
                             </label>
-                            
+
                             <div class="task-actions">
-                                <button type="button" class="edit-btn" title="Edit">✎</button>
-                                <button type="button" class="delete-btn" title="Delete">×</button>
+                                <button type="button" class="edit-btn" title="Edit" aria-label="Edit task">&#9998;</button>
+                                <button type="button" class="delete-btn" title="Delete" aria-label="Delete task">&times;</button>
                             </div>
                         </div>
                     <% }) %>
@@ -47,7 +45,7 @@
 
                 <div class="add-task-container">
                     <input type="text" id="newTaskInput" placeholder="Add an essential..." autocomplete="off">
-                    <button id="addTaskBtn">+</button>
+                    <button type="button" id="addTaskBtn" aria-label="Add essential">+</button>
                 </div>
 
                 <div class="hourly-card">
@@ -61,15 +59,15 @@
                                     src="https://openweathermap.org/img/wn/<%= hour.icon %>@2x.png"
                                     class="hourly-icon"
                                     alt="<%= hour.condition %>">
-                                <span><%= hour.temp %>°</span>
+                                <span><%= hour.temp %>&deg;</span>
                                 <span><%= hour.condition %></span>
                             </div>
                         <% }) %>
                     </div>
                 </div>
             </div>
-<div class="grid-right">
-                
+
+            <div class="grid-right">
                 <div class="metrics-container">
                     <div class="metric">
                         <p class="metric-label">HUMIDITY</p>
@@ -77,44 +75,41 @@
                     </div>
                     <div class="metric">
                         <p class="metric-label">WIND</p>
-<p class="metric-value"><%= weatherData.windSpeed %> km/h</p>                    </div>
-
+                        <p class="metric-value"><%= weatherData.windSpeed %> km/h</p>
+                    </div>
                 </div>
 
                 <div class="looking-ahead-container">
                     <p class="section-label">LOOKING AHEAD</p>
-                    
+
                     <div class="forecast-grid">
                         <% weatherData.forecast.slice(0, 3).forEach((day) => { %>
                             <div class="forecast-card">
-                                
                                 <div class="card-header">
                                     <span class="forecast-day"><%= day.dayLongName %></span>
-                                    <img src="https://openweathermap.org/img/wn/<%= day.icon %>@2x.png" alt="<%= day.condition %>" class="forecast-icon">
+                                    <img
+                                        src="https://openweathermap.org/img/wn/<%= day.icon %>@2x.png"
+                                        alt="<%= day.condition %>"
+                                        class="forecast-icon">
                                 </div>
-                                
+
                                 <div class="card-body">
                                     <div class="forecast-temps">
-                                        <span class="temp-high"><%= day.tempHigh %>°</span>
+                                        <span class="temp-high"><%= day.tempHigh %>&deg;</span>
                                         <span class="temp-separator">/</span>
-                                        <span class="temp-low"><%= day.tempLow %>°</span>
+                                        <span class="temp-low"><%= day.tempLow %>&deg;</span>
                                     </div>
                                     <p class="forecast-condition"><%= day.condition %></p>
                                 </div>
-                                
                             </div>
                         <% }) %>
                     </div>
                 </div>
-
             </div>
-
         </section>
     </main>
 
-    <footer>
-        <p>© 2026 vibe.cast | All rights reserved</p>
-    </footer>
+    <%- include('partials/footer') %>
     <script src="/js/frontend.js"></script>
 </body>
 </html>

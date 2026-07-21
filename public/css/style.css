@@ -1,6 +1,7 @@
 :root {
     --bg-color: #000000;       /* Deep black background */
     --card-bg: transparent;    /* Let the grid handle the layout */
+    --accent-border: #ffffff;  /* Fallback focus color */
     --text-main: #ffffff;      /* Crisp white for primary text */
     --text-muted: #a0a0a0;     /* Soft grey for labels and low temps */
 }
@@ -14,9 +15,11 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 2rem;
     padding-bottom: 3rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     margin-bottom: 3rem;
+    min-width: 0;
 }
 
 /* Left Column: Metadata & Search */
@@ -24,19 +27,35 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0;
 }
 
 .location-box {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    max-width: 100%;
+    min-width: 0;
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     color: var(--text-main);
 }
 
+.location-pin {
+    flex: 0 0 auto;
+    line-height: 1;
+}
+
+.location-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
 .date-time {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     font-size: 0.85rem;
     color: var(--text-muted);
     margin-bottom: 1.5rem; /* Pushes the search form down slightly */
@@ -47,7 +66,9 @@
     display: flex;
     align-items: center;
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    width: 220px;
+    width: 100%;
+    max-width: 220px;
+    min-width: 0;
     transition: border-color 0.3s ease;
 }
 
@@ -63,6 +84,7 @@
     font-size: 0.9rem;
     padding: 0.5rem 0;
     width: 100%;
+    min-width: 0;
     outline: none;
 }
 
@@ -74,6 +96,7 @@
     background: none;
     border: none;
     color: rgba(255, 255, 255, 0.6);
+    flex: 0 0 auto;
     cursor: pointer;
     padding: 0.5rem;
     display: flex;
@@ -90,23 +113,72 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    min-width: 0;
 }
 
 .giant-temp {
     font-family: 'Playfair Display', serif;
-    font-size: 6rem; /* Massive typography focus */
+    font-size: clamp(3.5rem, 10vw, 6rem); /* Massive typography focus */
     font-weight: 400;
     line-height: 1;
     color: var(--text-main);
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .condition-box {
     display: flex;
     align-items: center;
     gap: 0.4rem;
+    max-width: 100%;
+    min-width: 0;
     font-size: 1rem;
+    line-height: 1.2;
     color: var(--text-muted);
     margin-top: 0.25rem;
+}
+
+.condition-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: block;
+    object-fit: contain;
+}
+
+.condition-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .minimal-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding-bottom: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .header-left,
+    .header-right {
+        width: 100%;
+    }
+
+    .search-form {
+        max-width: 100%;
+    }
+
+    .header-right {
+        align-items: flex-start;
+    }
+
+    .location-box {
+        align-items: flex-start;
+    }
+
+    .condition-box {
+        flex-wrap: wrap;
+    }
 }
 
 
@@ -134,6 +206,24 @@ footer p:hover {
     color: var(--text-main); /* Slight glow effect when hovering over the footer */
 }
 
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1rem;
+}
+
+@media (max-width: 640px) {
+    footer {
+        margin-top: 3rem;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
 /* ==========================================================================
    1. CORE DESIGN VARIABLES (The Dynamic Themes)
    ========================================================================== */
@@ -156,16 +246,64 @@ body.theme-sunny {
     --text-muted: #d97706;        /* Golden secondary text */
 }
 
+/* Theme 3: Cloudy / Cool Mode */
+body.theme-cloudy {
+    --bg-color: #101214;
+    --card-bg: #181b1f;
+    --accent-border: #94a3b8;
+    --text-main: #ffffff;
+    --text-muted: #94a3b8;
+}
+
 /* Apply the variables to the foundation */
 body {
     background-color: var(--bg-color);
     color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
     
     /* This transition makes the colors fade smoothly when the theme switches! */
     transition: background-color 0.4s ease, color 0.4s ease; 
     
     margin: 0;
     padding: 3rem 5vw; /* Keeps things responsive */
+}
+
+button,
+input {
+    font: inherit;
+}
+
+/* ==========================================================================
+   HERO SECTION
+   ========================================================================== */
+.hero-section {
+    max-width: 68ch;
+}
+
+.hero-section h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.hero-subtext {
+    color: var(--text-muted);
+    margin: 1rem 0 0;
+}
+
+.hero-section h1,
+.hero-subtext {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+    .hero-section h1 {
+        font-size: clamp(1.85rem, 6vw + 0.5rem, 2rem);
+        line-height: 1.15;
+    }
 }
 
 /* ==========================================================================
@@ -184,13 +322,21 @@ body {
 .grid-left, .grid-right {
     background: transparent;
     padding: 0;
+    min-width: 0;
     transition: all 0.4s ease;
 }
 
-/* Responsive adjustment for mobile screens */
+/* Balanced tablet layout */
 @media (max-width: 900px) {
     .two-column-grid {
-        grid-template-columns: 1fr; /* Stacks vertically on smaller screens */
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile layout */
+@media (max-width: 640px) {
+    .two-column-grid {
+        grid-template-columns: 1fr;
         gap: 2rem;
     }
 }
@@ -213,7 +359,8 @@ body {
 }
 
 .metric {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .metric-label {
@@ -230,6 +377,7 @@ body {
     color: var(--text-main);
     font-weight: 500;
     font-family: monospace; /* Gives it that clean data read-out look */
+    overflow-wrap: anywhere;
 }
 
 /* --- Looking Ahead Horizontal Grid --- */
@@ -240,7 +388,8 @@ body {
 
 .forecast-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 3 Identical columns side-by-side */
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 Identical columns side-by-side */
+    align-items: stretch;
     gap: 1rem;
     margin-top: 1rem;
 }
@@ -251,9 +400,11 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 12px;
     padding: 1.5rem;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    height: 100%;
     min-height: 165px;
     transition: background-color 0.3s ease;
 }
@@ -272,6 +423,7 @@ body {
     font-size: 1.05rem;
     font-weight: 500;
     color: var(--text-main);
+    overflow-wrap: anywhere;
 }
 
 .forecast-icon {
@@ -289,6 +441,7 @@ body {
 .forecast-temps {
     font-size: 1.6rem; /* Large degree readout */
     font-weight: 400;
+    overflow-wrap: anywhere;
 }
 
 .temp-high {
@@ -309,6 +462,19 @@ body {
 .forecast-condition {
     font-size: 0.85rem;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .forecast-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .forecast-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 
@@ -327,6 +493,10 @@ body {
     display: flex;
     gap: 0.8rem;
     overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
     padding-bottom: 0.4rem;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
@@ -345,12 +515,16 @@ body {
     color: var(--text-main);
     min-height: 120px;
     min-width: 78px;
+    box-sizing: border-box;
     justify-content: center;
     flex: 0 0 auto;
+    scroll-snap-align: start;
 }
 
 .hourly-item span {
     font-size: 0.82rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .hourly-item span:last-child {
@@ -385,11 +559,19 @@ body {
 .todo-item {
     display: flex;
     align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
     cursor: pointer;
     font-size: 1.1rem;
+    line-height: 1.4;
     color: var(--text-main);
     transition: color 0.3s ease;
     user-select: none; /* Prevents text highlighting when clicking fast */
+}
+
+.todo-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* HIDE THE DEFAULT CHECKBOX completely */
@@ -405,6 +587,7 @@ body {
 .custom-checkmark {
     height: 22px;
     width: 22px;
+    flex: 0 0 22px;
     border: 1px solid var(--text-muted);
     border-radius: 50%;
     margin-right: 15px;
@@ -458,6 +641,7 @@ body {
 
 .add-task-container input {
     flex: 1; 
+    min-width: 0;
     background: rgba(255, 255, 255, 0.03); /* Subtle glass-like background */
     border: 1px solid rgba(255, 255, 255, 0.1); /* Softer initial border */
     color: var(--text-main);
@@ -487,10 +671,13 @@ body {
     color: var(--bg-color); 
     border: none;
     width: 48px; /* Slightly wider clickable area */
+    min-height: 44px;
+    flex: 0 0 48px;
     border-radius: 10px;
     font-size: 1.5rem;
     font-weight: 300; /* Makes the '+' sign look cleaner */
     cursor: pointer;
+    touch-action: manipulation;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -517,6 +704,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.75rem;
     border-radius: 10px; /* Matches your add-task input radius */
     padding: 6px 10px;
     margin-left: -10px; /* Keeps the checkbox aligned perfectly with the header */
@@ -530,6 +718,7 @@ body {
 
 .task-actions {
     display: flex;
+    flex: 0 0 auto;
     gap: 8px;
     opacity: 0; /* Hidden by default to keep the UI clean */
     transform: translateX(10px); /* Sets up a smooth slide-in animation */
@@ -548,6 +737,7 @@ body {
     color: var(--text-muted);
     font-size: 1rem;
     cursor: pointer;
+    touch-action: manipulation;
     padding: 6px 10px;
     border-radius: 6px;
     display: flex;
@@ -573,4 +763,33 @@ body {
 /* Satisfying physical press effect */
 .task-actions button:active {
     transform: scale(0.92);
+}
+
+@media (hover: none), (pointer: coarse) {
+    .task-actions {
+        opacity: 1;
+        transform: none;
+    }
+
+    .task-actions button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .metrics-container {
+        gap: 1.5rem;
+    }
+
+    .add-task-container {
+        gap: 10px;
+    }
+
+    .add-task-container button {
+        flex-basis: 52px;
+        width: 52px;
+        min-height: 48px;
+    }
 }
