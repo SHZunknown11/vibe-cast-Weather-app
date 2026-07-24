@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const axios = require('axios');
+const rateLimit = require('express-rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -9,6 +10,14 @@ const API_KEY = process.env.WEATHER_API_KEY;
 const DEFAULT_CITY = 'Georgetown';
 const WEATHER_API_URL = 'https://api.openweathermap.org/data/2.5/weather';
 const FORECAST_API_URL = 'https://api.openweathermap.org/data/2.5/forecast';
+
+const limiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: 'Too many requests. Please try again in a minute.'
+});
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -245,7 +254,7 @@ function buildWeatherData(liveData, forecastData) {
     };
 }
 
-app.get('/', async (req, res) => {
+app.get('/', limiter, async (req, res) => {
     if (!API_KEY) {
         return res.status(500).type('text/plain').send('Missing WEATHER_API_KEY in .env.');
     }
