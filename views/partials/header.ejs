@@ -8,8 +8,8 @@
             <%= weatherData.localTime %>
         </div>
 
-        <form action="/" method="GET" class="search-form">
-            <input type="text" name="city" placeholder="Search City..." autocomplete="off" aria-label="Search city">
+        <form action="/" method="GET" class="search-form" role="search" aria-label="Search city weather">
+            <input type="text" name="city" placeholder="Search City..." autocomplete="off" aria-label="Search city"<% if (typeof weatherData !== 'undefined' && weatherData.searchQuery) { %> value="<%= weatherData.searchQuery %>"<% } %>>
             <button type="submit" class="search-btn" aria-label="Search">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"></circle>
@@ -17,6 +17,15 @@
                 </svg>
             </button>
         </form>
+
+        <div id="loadingIndicator" class="loading-indicator" aria-live="polite" aria-hidden="true"></div>
+
+        <div class="location-actions">
+            <button type="button" id="requestLocationBtn" class="location-btn" aria-label="Use current location">
+                Use my location
+            </button>
+            <span id="locationStatus" class="location-status" aria-live="polite"></span>
+        </div>
     </div>
 
     <div class="header-right">
@@ -27,7 +36,7 @@
             <img
                 src="https://openweathermap.org/img/wn/<%= weatherData.icon %>@2x.png"
                 class="condition-icon"
-                alt="Cloud">
+                alt="">
             <span class="condition-text"><%= weatherData.condition %></span>
         </div>
     </div>

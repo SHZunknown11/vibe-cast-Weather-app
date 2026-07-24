@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('path');
 const axios = require('axios');
 const rateLimit = require('express-rate-limit');
+const compression = require('compression');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,18 +11,43 @@ const API_KEY = process.env.WEATHER_API_KEY;
 const DEFAULT_CITY = 'Georgetown';
 const WEATHER_API_URL = 'https://api.openweathermap.org/data/2.5/weather';
 const FORECAST_API_URL = 'https://api.openweathermap.org/data/2.5/forecast';
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX = 30;
+const HOURLY_FORECAST_COUNT = 8;
+const FORECAST_DAYS = 3;
+const PACKING_LIST_MAX = 3;
+const WIND_SPEED_THRESHOLD_KMH = 25;
+const TEMP_HOT = 28;
+const TEMP_COLD = 16;
+const COORD_LAT_MIN = -90;
+const COORD_LAT_MAX = 90;
+const COORD_LON_MIN = -180;
+const COORD_LON_MAX = 180;
+const WIND_MS_TO_KMH = 3.6;
+const NOON_HOUR = 12;
+
+const cache = new Map();
 
 const limiter = rateLimit({
-    windowMs: 60 * 1000,
-    max: 30,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    max: RATE_LIMIT_MAX,
     standardHeaders: true,
     legacyHeaders: false,
     message: 'Too many requests. Please try again in a minute.'
 });
 
+app.use(compression());
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
+
+function sanitizeCity(value) {
+    if (typeof value !== 'string') {
+        return '';
+    }
+    return value.trim().slice(0, 100).replace(/[<>"'&]/g, '');
+}
 
 function firstQueryValue(value) {
     return Array.isArray(value) ? value[0] : value;
@@ -35,14 +61,15 @@ function getLocationQuery(query) {
     const lat = Number.parseFloat(firstQueryValue(query.lat));
     const lon = Number.parseFloat(firstQueryValue(query.lon));
 
-    if (isValidCoordinate(lat, -90, 90) && isValidCoordinate(lon, -180, 180)) {
+    if (isValidCoordinate(lat, COORD_LAT_MIN, COORD_LAT_MAX) && isValidCoordinate(lon, COORD_LON_MIN, COORD_LON_MAX)) {
         return { lat, lon };
     }
 
-    const city = firstQueryValue(query.city);
+    const rawCity = firstQueryValue(query.city);
+    const city = sanitizeCity(rawCity);
 
     return {
-        city: typeof city === 'string' && city.trim() ? city.trim() : DEFAULT_CITY
+        city: city || DEFAULT_CITY
     };
 }
 
@@ -109,7 +136,7 @@ function getThemeClass(conditionMain, temp) {
     }
 
     if (
-        temp < 20 ||
+        temp < TEMP_COLD ||
         ['Clouds', 'Mist', 'Smoke', 'Haze', 'Dust', 'Fog', 'Sand', 'Ash', 'Squall', 'Tornado', 'Snow'].includes(conditionMain)
     ) {
         return 'theme-cloudy';
@@ -152,11 +179,11 @@ function buildPackingList(conditionMain, temp, windSpeed) {
         addItem('Warm insulated layer');
         addItem('Weatherproof boots');
         addItem('Gloves or hand warmers');
-    } else if (temp >= 28) {
+    } else if (temp >= TEMP_HOT) {
         addItem('Reusable water bottle');
         addItem('Sunglasses');
         addItem('Sunscreen');
-    } else if (temp <= 16) {
+    } else if (temp <= TEMP_COLD) {
         addItem('Warm outer layer');
         addItem('Beanie or scarf');
         addItem('Hot drink tumbler');
@@ -170,13 +197,13 @@ function buildPackingList(conditionMain, temp, windSpeed) {
         addItem('Comfortable shoes');
     }
 
-    if (windSpeed >= 25) {
+    if (windSpeed >= WIND_SPEED_THRESHOLD_KMH) {
         addItem('Windproof outer layer');
     }
 
     addItem('Phone battery pack');
 
-    return items.slice(0, 3);
+    return items.slice(0, PACKING_LIST_MAX);
 }
 
 function buildDailyForecast(forecastList, timezoneOffset) {
@@ -199,10 +226,10 @@ function buildDailyForecast(forecastList, timezoneOffset) {
         day.tempLow = Math.min(day.tempLow, item.main.temp_min ?? item.main.temp);
     });
 
-    return Array.from(days.values()).slice(0, 3).map(day => {
+    return Array.from(days.values()).slice(0, FORECAST_DAYS).map(day => {
         const representative = day.items.reduce((best, item) => {
-            const bestDistance = Math.abs(getLocalHour(best.dt, timezoneOffset) - 12);
-            const itemDistance = Math.abs(getLocalHour(item.dt, timezoneOffset) - 12);
+            const bestDistance = Math.abs(getLocalHour(best.dt, timezoneOffset) - NOON_HOUR);
+            const itemDistance = Math.abs(getLocalHour(item.dt, timezoneOffset) - NOON_HOUR);
 
             return itemDistance < bestDistance ? item : best;
         }, day.items[0]);
@@ -218,16 +245,17 @@ function buildDailyForecast(forecastList, timezoneOffset) {
     });
 }
 
-function buildWeatherData(liveData, forecastData) {
+function buildWeatherData(liveData, forecastData, searchQuery) {
     const currentWeather = liveData.weather[0] || {};
     const conditionMain = currentWeather.main || 'Clear';
     const timezoneOffset = liveData.timezone ?? forecastData.city?.timezone ?? 0;
     const temp = Math.round(liveData.main.temp);
-    const windSpeed = Math.round((liveData.wind?.speed ?? 0) * 3.6);
+    const windSpeed = Math.round((liveData.wind?.speed ?? 0) * WIND_MS_TO_KMH);
 
     return {
         themeClass: getThemeClass(conditionMain, temp),
         city: liveData.name || forecastData.city?.name || DEFAULT_CITY,
+        searchQuery: searchQuery || '',
         localTime: formatCurrentTime(timezoneOffset),
         temp,
         condition: titleCase(currentWeather.description || conditionMain),
@@ -235,7 +263,7 @@ function buildWeatherData(liveData, forecastData) {
         humidity: liveData.main.humidity,
         windSpeed,
         headline: buildHeadline(conditionMain),
-        hourlyForecast: forecastData.list.slice(0, 8).map(item => {
+        hourlyForecast: forecastData.list.slice(0, HOURLY_FORECAST_COUNT).map(item => {
             const weather = item.weather[0] || {};
 
             return {
@@ -254,6 +282,25 @@ function buildWeatherData(liveData, forecastData) {
     };
 }
 
+function validateApiResponse(data, type) {
+    if (!data || typeof data !== 'object') {
+        throw new Error(`Invalid ${type} response: empty data`);
+    }
+    if (type === 'weather' && (!data.weather || !data.main || typeof data.main.temp !== 'number')) {
+        throw new Error('Invalid current weather response: missing required fields');
+    }
+    if (type === 'forecast' && (!data.list || !Array.isArray(data.list) || data.list.length === 0)) {
+        throw new Error('Invalid forecast response: missing or empty list');
+    }
+}
+
+function getCacheKey(locationQuery) {
+    if (typeof locationQuery.lat === 'number') {
+        return `weather:${locationQuery.lat}:${locationQuery.lon}`;
+    }
+    return `weather:city:${locationQuery.city.toLowerCase()}`;
+}
+
 app.get('/', limiter, async (req, res) => {
     if (!API_KEY) {
         return res.status(500).type('text/plain').send('Missing WEATHER_API_KEY in .env.');
@@ -261,6 +308,13 @@ app.get('/', limiter, async (req, res) => {
 
     const locationQuery = getLocationQuery(req.query);
     const params = buildApiParams(locationQuery);
+    const searchQuery = sanitizeCity(firstQueryValue(req.query.city));
+    const cacheKey = getCacheKey(locationQuery);
+    const cached = cache.get(cacheKey);
+
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+        return res.render('index', { weatherData: cached.data });
+    }
 
     try {
         const [currentResponse, forecastResponse] = await Promise.all([
@@ -268,9 +322,14 @@ app.get('/', limiter, async (req, res) => {
             axios.get(FORECAST_API_URL, { params })
         ]);
 
-        res.render('index', {
-            weatherData: buildWeatherData(currentResponse.data, forecastResponse.data)
-        });
+        validateApiResponse(currentResponse.data, 'weather');
+        validateApiResponse(forecastResponse.data, 'forecast');
+
+        const weatherData = buildWeatherData(currentResponse.data, forecastResponse.data, searchQuery);
+
+        cache.set(cacheKey, { data: weatherData, timestamp: Date.now() });
+
+        res.render('index', { weatherData });
     } catch (error) {
         const apiMessage = error.response?.data?.message || error.message;
         const status = error.response?.status === 404 ? 404 : 500;
@@ -283,6 +342,31 @@ app.get('/', limiter, async (req, res) => {
     }
 });
 
+// Centralized error middleware
+app.use((err, req, res, next) => {
+    console.error('Unhandled error:', err.message || err);
+    res.status(500).type('text/plain').send('An unexpected error occurred.');
+});
+
+function validateApiKey() {
+    if (!API_KEY) {
+        console.error('FATAL: WEATHER_API_KEY is not set in .env');
+        process.exit(1);
+    }
+    if (API_KEY.length < 10) {
+        console.error('FATAL: WEATHER_API_KEY appears invalid (too short)');
+        process.exit(1);
+    }
+}
+
+validateApiKey();
+
 app.listen(PORT, () => {
     console.log(`Server is running smoothly on http://localhost:${PORT}`);
+});
+
+// Allow graceful shutdown to clear cache timer
+process.on('SIGTERM', () => {
+    cache.clear();
+    process.exit(0);
 });

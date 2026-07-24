@@ -12,9 +12,10 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="<%= weatherData.themeClass %>">
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <%- include('partials/header') %>
 
-    <main>
+    <main id="main-content">
         <section class="hero-section">
             <h1><%= weatherData.headline %></h1>
             <p class="hero-subtext">
@@ -51,6 +52,7 @@
                 <div class="hourly-card">
                     <p class="section-label">HOURLY FORECAST</p>
 
+                    <div class="hourly-list-wrapper">
                     <div class="hourly-list">
                         <% weatherData.hourlyForecast.forEach(hour => { %>
                             <div class="hourly-item">
@@ -58,7 +60,7 @@
                                 <img
                                     src="https://openweathermap.org/img/wn/<%= hour.icon %>@2x.png"
                                     class="hourly-icon"
-                                    alt="<%= hour.condition %>">
+                                    alt="">
                                 <span><%= hour.temp %>&deg;</span>
                                 <span><%= hour.condition %></span>
                             </div>
@@ -89,7 +91,7 @@
                                     <span class="forecast-day"><%= day.dayLongName %></span>
                                     <img
                                         src="https://openweathermap.org/img/wn/<%= day.icon %>@2x.png"
-                                        alt="<%= day.condition %>"
+                                        alt=""
                                         class="forecast-icon">
                                 </div>
 
@@ -98,7 +100,8 @@
                                         <span class="temp-high"><%= day.tempHigh %>&deg;</span>
                                         <span class="temp-separator">/</span>
                                         <span class="temp-low"><%= day.tempLow %>&deg;</span>
-                                    </div>
+                    </div>
+                    </div>
                                     <p class="forecast-condition"><%= day.condition %></p>
                                 </div>
                             </div>

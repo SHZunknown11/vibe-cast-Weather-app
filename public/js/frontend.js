@@ -4,10 +4,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('newTaskInput');
     const btn = document.getElementById('addTaskBtn');
     const list = document.getElementById('packingList');
+    const locationButton = document.getElementById('requestLocationBtn');
+    const locationStatus = document.getElementById('locationStatus');
+    const searchForm = document.querySelector('.search-form');
+    const loadingIndicator = document.getElementById('loadingIndicator');
 
     if (!input || !btn || !list) {
         return;
     }
+
+    loadTasksFromStorage();
+
+    if (locationButton) {
+        locationButton.addEventListener('click', () => {
+            locationButton.disabled = true;
+            requestCurrentLocation(true);
+        });
+    }
+
+    if (searchForm) {
+        searchForm.addEventListener('submit', () => {
+            if (loadingIndicator) {
+                loadingIndicator.textContent = 'Loading weather data...';
+                loadingIndicator.setAttribute('aria-hidden', 'false');
+            }
+        });
+    }
+
+    const setLocationStatus = (message, isError = false) => {
+        if (!locationStatus) {
+            return;
+        }
+
+        locationStatus.textContent = message;
+        locationStatus.classList.toggle('location-status-error', isError);
+    };
 
     const MAX_TASKS = 5;
     let itemCounter = document.querySelectorAll('.todo-row').length;
@@ -33,6 +64,75 @@ document.addEventListener('DOMContentLoaded', () => {
         button.textContent = label;
 
         return button;
+    }
+
+    function getStorageKey() {
+        const params = new URLSearchParams(window.location.search);
+        const city = params.get('city');
+        if (city) {
+            return `vibecast-tasks-${city.toLowerCase()}`;
+        }
+        const lat = params.get('lat');
+        const lon = params.get('lon');
+        if (lat && lon) {
+            return `vibecast-tasks-${lat}-${lon}`;
+        }
+        return 'vibecast-tasks-default';
+    }
+
+    function saveTasksToStorage() {
+        const rows = document.querySelectorAll('.todo-row');
+        const tasks = [];
+        rows.forEach(row => {
+            const text = row.querySelector('.todo-text');
+            const checkbox = row.querySelector('.todo-checkbox');
+            if (text) {
+                tasks.push({
+                    text: text.textContent,
+                    checked: checkbox ? checkbox.checked : false
+                });
+            }
+        });
+        try {
+            localStorage.setItem(getStorageKey(), JSON.stringify(tasks));
+        } catch (e) {
+            // Storage full or unavailable
+        }
+    }
+
+    function loadTasksFromStorage() {
+        try {
+            const stored = localStorage.getItem(getStorageKey());
+            if (!stored) {
+                return;
+            }
+            const tasks = JSON.parse(stored);
+            if (!Array.isArray(tasks)) {
+                return;
+            }
+            const existingRows = document.querySelectorAll('.todo-row');
+            if (existingRows.length > 0) {
+                return;
+            }
+            tasks.forEach(task => {
+                if (!task.text) {
+                    return;
+                }
+                const uniqueId = `item-${itemCounter}`;
+                itemCounter += 1;
+                const row = createTaskRow(task.text, uniqueId);
+                list.appendChild(row);
+                if (task.checked) {
+                    const cb = row.querySelector('.todo-checkbox');
+                    if (cb) {
+                        cb.checked = true;
+                    }
+                }
+            });
+            checkLimit();
+        } catch (e) {
+            // Corrupt data or unavailable
+        }
     }
 
     function createTaskRow(taskText, uniqueId) {
@@ -84,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         list.appendChild(createTaskRow(taskText, uniqueId));
         input.value = '';
         checkLimit();
+        saveTasksToStorage();
     }
 
     checkLimit();
@@ -108,7 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 row.remove();
                 checkLimit();
-            }, 200);
+                saveTasksToStorage();
+            }, 350);
         }
 
         if (event.target.classList.contains('edit-btn')) {
@@ -118,27 +220,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (newText !== null && newText.trim()) {
                 textElement.textContent = newText.trim();
+                saveTasksToStorage();
             }
+        }
+    });
+
+    list.addEventListener('change', event => {
+        if (event.target.classList.contains('todo-checkbox')) {
+            saveTasksToStorage();
         }
     });
 });
 
-function requestCurrentLocation() {
+function requestCurrentLocation(isManual = false) {
     const params = new URLSearchParams(window.location.search);
     const alreadyHasLocation = params.has('city') || (params.has('lat') && params.has('lon'));
+    const statusElement = document.getElementById('locationStatus');
 
-    if (alreadyHasLocation || !('geolocation' in navigator)) {
+    if (alreadyHasLocation) {
+        return;
+    }
+
+    if (!('geolocation' in navigator)) {
+        if (isManual && statusElement) {
+            statusElement.textContent = 'Geolocation is not supported by your browser.';
+            statusElement.classList.add('location-status-error');
+        }
+        return;
+    }
+
+    const autoRequestedBefore = sessionStorage.getItem('vibecast-location-requested');
+
+    if (!isManual && autoRequestedBefore) {
         return;
     }
 
     try {
-        if (sessionStorage.getItem('vibecast-location-requested')) {
-            return;
+        if (!isManual) {
+            sessionStorage.setItem('vibecast-location-requested', 'true');
         }
-
-        sessionStorage.setItem('vibecast-location-requested', 'true');
     } catch (error) {
         // Continue without storage if the browser blocks sessionStorage.
+    }
+
+    if (statusElement) {
+        statusElement.textContent = 'Requesting your current location...';
+        statusElement.classList.remove('location-status-error');
     }
 
     navigator.geolocation.getCurrentPosition(
@@ -149,7 +276,12 @@ function requestCurrentLocation() {
             nextUrl.searchParams.set('lon', position.coords.longitude.toFixed(4));
             window.location.replace(nextUrl.toString());
         },
-        () => {},
+        () => {
+            if (statusElement) {
+                statusElement.textContent = 'Location access denied or unavailable. Please search manually.';
+                statusElement.classList.add('location-status-error');
+            }
+        },
         {
             enableHighAccuracy: false,
             timeout: 10000,
