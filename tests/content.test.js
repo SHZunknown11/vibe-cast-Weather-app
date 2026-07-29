@@ -19,35 +19,32 @@ describe('buildPackingList', () => {
         const list = buildPackingList('Rain', 20, 10);
         expect(list).toContain('Compact umbrella');
         expect(list).toContain('Waterproof shell layer');
+        expect(list.length).toBe(3);
     });
 
-    test('includes sunscreen for hot weather', () => {
+    test('includes weather-appropriate items for hot weather', () => {
         const list = buildPackingList('Clear', 30, 5);
-        expect(list).toContain('Sunscreen');
         expect(list).toContain('Sunglasses');
+        expect(list).toContain('Phone battery pack');
     });
 
     test('includes warm layer for cold weather', () => {
         const list = buildPackingList('Clear', 10, 5);
         expect(list).toContain('Warm outer layer');
-        expect(list).toContain('Beanie or scarf');
     });
 
-    test('includes windproof layer for high wind (replaces last item)', () => {
-        const list = buildPackingList('Clear', 22, 30);
-        // Windproof layer is added but slice(0, 3) means it may not appear
-        // This test verifies the function still returns 3 items
-        expect(list.length).toBeLessThanOrEqual(3);
+    test('includes windproof layer for high wind', () => {
+        const list = buildPackingList('Rain', 20, 35);
+        expect(list).toContain('Windproof outer layer');
     });
 
-    test('returns at most 3 items', () => {
+    test('returns exactly 3 items', () => {
         const list = buildPackingList('Rain', 20, 30);
-        expect(list.length).toBeLessThanOrEqual(3);
+        expect(list.length).toBe(3);
     });
 
-    test('phone battery pack is added but may be excluded by slice(0, 3)', () => {
+    test('phone battery pack is always the last item', () => {
         const list = buildPackingList('Clear', 22, 10);
-        // Phone battery pack is added after slice(0, 3), so it's not guaranteed
-        expect(list.length).toBeLessThanOrEqual(3);
+        expect(list[list.length - 1]).toBe('Phone battery pack');
     });
 });

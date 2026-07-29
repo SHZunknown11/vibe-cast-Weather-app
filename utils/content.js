@@ -19,46 +19,52 @@ function buildHeadline(conditionMain) {
 }
 
 function buildPackingList(conditionMain, temp, windSpeed) {
-    const items = [];
-    const addItem = item => {
-        if (!items.includes(item)) {
-            items.push(item);
+    const weatherItems = [];
+    const addWeather = item => {
+        if (!weatherItems.includes(item)) {
+            weatherItems.push(item);
         }
     };
 
     if (['Rain', 'Drizzle', 'Thunderstorm'].includes(conditionMain)) {
-        addItem('Compact umbrella');
-        addItem('Waterproof shell layer');
-        addItem('Water-resistant shoes');
+        addWeather('Compact umbrella');
+        addWeather('Waterproof shell layer');
+        addWeather('Water-resistant shoes');
     } else if (conditionMain === 'Snow') {
-        addItem('Warm insulated layer');
-        addItem('Weatherproof boots');
-        addItem('Gloves or hand warmers');
+        addWeather('Warm insulated layer');
+        addWeather('Weatherproof boots');
+        addWeather('Gloves or hand warmers');
     } else if (temp >= TEMP_HOT) {
-        addItem('Reusable water bottle');
-        addItem('Sunglasses');
-        addItem('Sunscreen');
+        addWeather('Reusable water bottle');
+        addWeather('Sunglasses');
+        addWeather('Sunscreen');
     } else if (temp <= TEMP_COLD) {
-        addItem('Warm outer layer');
-        addItem('Beanie or scarf');
-        addItem('Hot drink tumbler');
+        addWeather('Warm outer layer');
+        addWeather('Beanie or scarf');
+        addWeather('Hot drink tumbler');
     } else if (conditionMain === 'Clear') {
-        addItem('Sunglasses');
-        addItem('Light breathable layer');
-        addItem('Reusable water bottle');
+        addWeather('Sunglasses');
+        addWeather('Light breathable layer');
+        addWeather('Reusable water bottle');
     } else {
-        addItem('Light layer');
-        addItem('Reusable water bottle');
-        addItem('Comfortable shoes');
+        addWeather('Light layer');
+        addWeather('Reusable water bottle');
+        addWeather('Comfortable shoes');
     }
 
-    if (windSpeed >= WIND_SPEED_THRESHOLD_KMH) {
-        addItem('Windproof outer layer');
+    const isWindy = windSpeed >= WIND_SPEED_THRESHOLD_KMH;
+    const result = [];
+
+    if (isWindy) {
+        result.push(weatherItems[0]);
+        result.push('Windproof outer layer');
+    } else {
+        result.push(...weatherItems.slice(0, PACKING_LIST_MAX - 1));
     }
 
-    addItem('Phone battery pack');
+    result.push('Phone battery pack');
 
-    return items.slice(0, PACKING_LIST_MAX);
+    return result;
 }
 
 module.exports = { buildHeadline, buildPackingList };

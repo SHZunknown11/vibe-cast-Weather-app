@@ -434,8 +434,6 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
     
-    transition: background-color 0.4s ease, color 0.4s ease; 
-    
     margin: 0;
     padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 5vw, 4rem); /* Keeps things responsive */
 }

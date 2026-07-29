@@ -1,7 +1,7 @@
 const express = require('express');
 const axios = require('axios');
 const rateLimit = require('express-rate-limit');
-const { PORT, API_KEY, DEFAULT_CITY, WEATHER_API_URL, FORECAST_API_URL, CACHE_TTL_MS, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX } = require('../config/constants');
+const { API_KEY, WEATHER_API_URL, FORECAST_API_URL, CACHE_TTL_MS, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX } = require('../config/constants');
 const { sanitizeCity, firstQueryValue, getLocationQuery, buildApiParams, validateApiResponse } = require('../utils/validation');
 const { buildWeatherData, getCacheKey } = require('../services/weatherService');
 
