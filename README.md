@@ -37,16 +37,17 @@ Users can search for a city and view:
 ## Project Structure
 
 ```text
-Weather App/
-├── app.js
-├── package.json
-├── .env
-├── public/
-│   ├── css/
-│   └── js/
-└── views/
-    ├── index.ejs
-    └── partials/
+vibe-cast-Weather-app/
+├── app.js                 # Express app: middleware, routes, error handling
+├── cache.js               # In-memory cache for API responses
+├── config/constants.js    # Port, API key, default city
+├── routes/weather.js      # The page route (search with ?city=), rate limited
+├── services/              # OpenWeather calls: current weather and forecast
+├── utils/                 # Formatting, input validation, weather themes and headlines
+├── views/                 # EJS page and header/footer partials
+├── public/                # CSS and browser JavaScript (packing list)
+├── tests/                 # Jest tests
+└── .env.example           # Copy to .env and add your key
 ```
 
 ## Prerequisites
@@ -62,8 +63,8 @@ Before running the app, make sure you have the following installed:
 1. Clone the repository:
 
 ```bash
-git clone <your-repository-url>
-cd "Weather App"
+git clone https://github.com/SHZunknown11/vibe-cast-Weather-app.git
+cd vibe-cast-Weather-app
 ```
 
 2. Install dependencies:
@@ -72,7 +73,7 @@ cd "Weather App"
 npm install
 ```
 
-3. Create a `.env` file in the project root and add your OpenWeather API key:
+3. Copy `.env.example` to `.env` and add your OpenWeather API key (free from [openweathermap.org](https://openweathermap.org/api)). Never commit `.env`:
 
 ```env
 WEATHER_API_KEY=your_openweather_api_key_here
@@ -81,16 +82,22 @@ PORT=3000
 
 ## Running the Application
 
-You can run the app in development mode with:
+You can run the app in development mode (restarts on changes) with:
 
 ```bash
-npx nodemon app.js
+npm run dev
 ```
 
 Or start it directly with:
 
 ```bash
-node app.js
+npm start
+```
+
+Run the tests with:
+
+```bash
+npm test
 ```
 
 Then open the application in your browser at:
@@ -147,4 +154,4 @@ This project is licensed under the ISC License.
 
 ## Author
 
-Built as a full-stack weather app project using modern JavaScript and Express.
+Built by [Mohammad Taha](https://github.com/SHZunknown11) with Node.js, Express and EJS.
